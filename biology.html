@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioLearn — Grade 11 Biology</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            bio: {
+              50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',
+              400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',
+              800:'#166534',900:'#14532d',950:'#052e16'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *{font-family:'Inter',sans-serif}
+    body{background:#f7faf5}
+    .leaf-bg{
+      background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 50c6-12 18-18 30-14-6 12-18 18-30 14z' fill='none' stroke='%2322c55e06' stroke-width='1'/%3E%3Cpath d='M60 25c-8 5-12 15-10 24 8-5 12-15 10-24z' fill='none' stroke='%2322c55e04' stroke-width='1'/%3E%3C/svg%3E");
+    }
+    .hero-grad{background:linear-gradient(160deg,#f0fdf4 0%,#dcfce7 35%,#ecfdf5 65%,#f0fdf4 100%)}
+    .unit-card{transition:all .4s cubic-bezier(.4,0,.2,1)}
+    .unit-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px -12px rgba(34,197,94,.15)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .5s ease-out}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+    .fl1{animation:float 7s ease-in-out infinite}
+    .fl2{animation:float 7s ease-in-out 2.3s infinite}
+    .fl3{animation:float 7s ease-in-out 4.6s infinite}
+    @keyframes pulse-s{0%,100%{opacity:.35}50%{opacity:.65}}
+    .pulse-s{animation:pulse-s 5s ease-in-out infinite}
+    .quiz-opt{transition:all .25s ease}
+    .quiz-opt:hover{background:#f0fdf4;border-color:#86efac}
+    .quiz-opt input:checked+.opt-lbl{background:#dcfce7;border-color:#22c55e;font-weight:500}
+    .quiz-opt input:disabled+.opt-lbl{cursor:default}
+    .nav-link{position:relative}
+    .nav-link::after{content:'';position:absolute;bottom:-2px;left:50%;width:0;height:2px;background:#22c55e;transition:all .3s;transform:translateX(-50%)}
+    .nav-link:hover::after{width:100%}
+    .topic-tag{transition:all .2s}.topic-tag:hover{background:#22c55e;color:#fff;transform:scale(1.05)}
+    .divider{background:linear-gradient(90deg,transparent,#bbf7d0,transparent);height:1px}
+    ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:#f0fdf4}::-webkit-scrollbar-thumb{background:#86efac;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#4ade80}
+    .toast{animation:tIn .4s ease-out,tOut .4s ease-in 2.6s forwards}
+    @keyframes tIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes tOut{from{opacity:1}to{opacity:0;transform:translateY(20px)}}
+    .dna-bg{background:linear-gradient(180deg,transparent 0%,rgba(34,197,94,.03) 30%,rgba(34,197,94,.05) 50%,rgba(34,197,94,.03) 70%,transparent 100%)}
+    .correct-lbl{background:#dcfce7!important;color:#166534!important;border-color:#22c55e!important}
+    .wrong-lbl{background:#fef2f2!important;color:#991b1b!important;border-color:#fca5a5!important}
+    .correct-border{border-color:#4ade80!important;background:#f0fdf4!important}
+    .wrong-border{border-color:#fca5a5!important;background:#fef2f2!important}
+  </style>
+</head>
+<body class="font-inter text-gray-800 leaf-bg min-h-screen">
+
+<div id="toast-box" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 w-full z-40 bg-white/80 backdrop-blur-xl border-b border-bio-100">
+  <div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+    <a href="#" onclick="goHome()" class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-bio-400 to-bio-600 flex items-center justify-center shadow-md shadow-bio-200">
+        <span class="iconify text-white text-base" data-icon="lucide:leaf"></span>
+      </div>
+      <span class="text-base font-semibold text-bio-900 tracking-tight">BioLearn</span>
+      <span class="hidden sm:inline text-[10px] font-medium text-bio-500 bg-bio-50 px-2 py-0.5 rounded-full border border-bio-100 ml-1">Grade 11</span>
+    </a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#" onclick="goHome()" class="nav-link text-sm text-gray-500 hover:text-bio-700 transition-colors">Home</a>
+      <a href="#" onclick="goUnits()" class="nav-link text-sm text-gray-500 hover:text-bio-700 transition-colors">Units</a>
+      <a href="#" onclick="goUnits()" class="nav-link text-sm text-gray-500 hover:text-bio-700 transition-colors">Quizzes</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="hidden sm:flex items-center gap-1.5 bg-bio-50 rounded-full px-3 py-1">
+        <span class="iconify text-bio-500 text-xs" data-icon="lucide:trophy"></span>
+        <span id="pts" class="text-[11px] font-semibold text-bio-700">0 pts</span>
+      </div>
+      <button onclick="goHome()" class="md:hidden p-1.5 rounded-lg hover:bg-bio-50"><span class="iconify text-gray-500 text-lg" data-icon="lucide:menu"></span></button>
+    </div>
+  </div>
+</nav>
+
+<main class="pt-14">
+
+<!-- HOME -->
+<div id="home-view">
+  <section class="hero-grad relative overflow-hidden">
+    <div class="absolute top-16 right-8 w-36 h-36 rounded-full bg-bio-200/40 blur-3xl pulse-s"></div>
+    <div class="absolute bottom-8 left-8 w-52 h-52 rounded-full bg-bio-300/15 blur-3xl pulse-s" style="animation-delay:2s"></div>
+    <div class="absolute top-36 left-1/4 fl1"><span class="iconify text-bio-300 text-4xl" data-icon="lucide:flower-2"></span></div>
+    <div class="absolute top-24 right-1/4 fl2"><span class="iconify text-bio-200 text-3xl" data-icon="lucide:leaf"></span></div>
+    <div class="absolute bottom-16 right-1/3 fl3"><span class="iconify text-bio-200 text-2xl" data-icon="lucide:sparkles"></span></div>
+    <div class="max-w-4xl mx-auto px-5 pt-20 pb-16 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm rounded-full px-4 py-1.5 mb-7 border border-bio-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-bio-500 animate-pulse"></span>
+        <span class="text-[11px] font-medium text-bio-700">Ethiopian Grade 11 Biology Curriculum</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-semibold text-bio-950 tracking-tight leading-[1.1] mb-5">
+        Master Grade 11<br><span class="bg-gradient-to-r from-bio-600 via-bio-500 to-emerald-400 bg-clip-text text-transparent">Biology</span>
+      </h1>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mb-9 leading-relaxed">
+        Six complete units from the official textbook — Biology & Technology, Animals, Enzymes, Genetics, Human Body Systems, and Population & Natural Resources.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="goUnits()" class="group inline-flex items-center gap-2 bg-bio-600 hover:bg-bio-700 text-white px-7 py-3 rounded-xl font-medium transition-all shadow-lg shadow-bio-200 hover:shadow-bio-300 text-sm">
+          Start Learning <span class="iconify text-base group-hover:translate-x-1 transition-transform" data-icon="lucide:arrow-right"></span>
+        </button>
+        <button onclick="goUnits()" class="inline-flex items-center gap-2 bg-white hover:bg-bio-50 text-bio-800 px-7 py-3 rounded-xl font-medium transition-all border border-bio-200 text-sm">
+          <span class="iconify text-base" data-icon="lucide:help-circle"></span> Take Quizzes
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white border-y border-bio-100">
+    <div class="max-w-5xl mx-auto px-5 py-7 grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div class="text-center"><div class="text-xl font-semibold text-bio-700">6</div><div class="text-xs text-gray-400 mt-0.5">Units</div></div>
+      <div class="text-center"><div class="text-xl font-semibold text-bio-700">48</div><div class="text-xs text-gray-400 mt-0.5">Quiz Questions</div></div>
+      <div class="text-center"><div class="text-xl font-semibold text-bio-700">100%</div><div class="text-xs text-gray-400 mt-0.5">Free</div></div>
+      <div class="text-center"><div class="text-xl font-semibold text-bio-700">~180</div><div class="text-xs text-gray-400 mt-0.5">Pages Covered</div></div>
+    </div>
+  </section>
+
+  <section id="units-sec" class="max-w-6xl mx-auto px-5 py-16">
+    <div class="text-center mb-12">
+      <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-bio-500">From the Textbook</span>
+      <h2 class="text-2xl sm:text-3xl font-semibold text-bio-950 tracking-tight mt-2">Six Units of Study</h2>
+      <p class="text-gray-500 mt-3 max-w-lg mx-auto text-sm">Each unit contains lesson content and review questions from the Grade 11 Biology Student Textbook (2023, FDRE Ministry of Education).</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5" id="cards"></div>
+  </section>
+
+  <section class="bg-white border-y border-bio-100">
+    <div class="max-w-5xl mx-auto px-5 py-16">
+      <div class="text-center mb-12">
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-bio-500">Features</span>
+        <h2 class="text-2xl font-semibold text-bio-950 tracking-tight mt-2">Built for Effective Study</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-7">
+        <div class="text-center p-5">
+          <div class="w-12 h-12 rounded-2xl bg-bio-50 flex items-center justify-center mx-auto mb-3"><span class="iconify text-bio-600 text-xl" data-icon="lucide:book-open"></span></div>
+          <h3 class="font-semibold text-bio-900 text-sm mb-1.5">Textbook-Aligned</h3>
+          <p class="text-xs text-gray-500 leading-relaxed">Content follows the exact structure and topics of the Ethiopian Grade 11 Biology textbook.</p>
+        </div>
+        <div class="text-center p-5">
+          <div class="w-12 h-12 rounded-2xl bg-bio-50 flex items-center justify-center mx-auto mb-3"><span class="iconify text-bio-600 text-xl" data-icon="lucide:check-square"></span></div>
+          <h3 class="font-semibold text-bio-900 text-sm mb-1.5">Checkbox Quizzes</h3>
+          <p class="text-xs text-gray-500 leading-relaxed">8 questions per unit with instant feedback — select all correct answers just like multi-select exams.</p>
+        </div>
+        <div class="text-center p-5">
+          <div class="w-12 h-12 rounded-2xl bg-bio-50 flex items-center justify-center mx-auto mb-3"><span class="iconify text-bio-600 text-xl" data-icon="lucide:trees"></span></div>
+          <h3 class="font-semibold text-bio-900 text-sm mb-1.5">Nature-Inspired Design</h3>
+          <p class="text-xs text-gray-500 leading-relaxed">Calming green palette that makes studying feel natural and stress-free.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- UNIT VIEW -->
+<div id="unit-view" class="hidden">
+  <div class="max-w-4xl mx-auto px-5 pt-8 pb-20">
+    <div class="flex items-center gap-2 text-sm mb-7">
+      <button onclick="goHome()" class="text-gray-400 hover:text-bio-600 transition-colors text-xs">Home</button>
+      <span class="iconify text-gray-300 text-[10px]" data-icon="lucide:chevron-right"></span>
+      <span class="text-bio-600 font-medium text-xs" id="bc">Unit 1</span>
+    </div>
+    <div id="u-head"></div>
+    <div id="u-body"></div>
+  </div>
+</div>
+
+</main>
+
+<footer class="bg-white border-t border-bio-100">
+  <div class="max-w-5xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-bio-400 to-bio-600 flex items-center justify-center"><span class="iconify text-white text-[10px]" data-icon="lucide:leaf"></span></div>
+      <span class="text-xs font-medium text-bio-800">BioLearn</span>
+    </div>
+    <p class="text-[10px] text-gray-400">Based on the Grade 11 Biology Student Textbook © 2023 FDRE Ministry of Education, Ethiopia 🌱</p>
+  </div>
+</footer>
+
+<script>
+const U=[
+{id:1,num:"01",title:"Biology and Technology",sub:"Learning from Nature, Impacts & Ethics",icon:"lucide:cpu",grad:"from-teal-400 to-emerald-600",bg:"bg-teal-50",bdr:"border-teal-200",tags:["Biomimicry","Biotechnology","Ethics","Impacts"],img:"https://picsum.photos/seed/biotech2024eth/600/400.jpg",
+obj:"Understand how humans learn from nature through imitation, the relationship between biology and technology, their impacts on society, and ethical issues in biological studies.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:eye"></span> Learning from Nature</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-5">Nature is the physical, natural and material world of life that exists without human intervention. Organisms have well-adapted structures that help them survive in their environment. Scientists and engineers learn from nature through <strong>imitation</strong> of physical structures, shapes, materials, and functional mechanisms. Using imitation of nature, they can sketch biological structures, design functional mechanisms, and develop more efficient technologies at macro and nano scales.</p>
+
+<div class="bg-teal-50 border border-teal-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-teal-800 text-sm mb-3">Examples of Technologies Imitated from Nature</h4>
+<div class="grid sm:grid-cols-2 gap-2 text-xs text-gray-600">
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Swallow nests</strong> → inspired house building design</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Spider webs</strong> → weaving technologies</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Termite mounds</strong> → East Gate Center building in Harare (chimneys, constant temperature & humidity)</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Birds & bats</strong> → aircraft wing design and flight techniques</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Human eye</strong> → photograph camera technology</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Kangaroo movement</strong> → bio-robot movement design</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Mosquito proboscis</strong> → injection needle technology</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Biological neurons</strong> → sensors of electrical devices</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Animal sharp teeth</strong> → cutting saw design</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Spider silk</strong> → synthetic bulletproof vests</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Shellfish exoskeleton</strong> → crack-resistant ceramics</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Elephant trunk</strong> → robotic arm design</span></div>
+<div class="flex items-start gap-2"><span class="iconify text-teal-400 mt-0.5 shrink-0" data-icon="lucide:check"></span><span><strong>Kingfisher beak</strong> → bullet train nose design</span></div>
+</div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:flask-conical"></span> Biology and Technology</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-5"><strong>Biology</strong> is the study of life: structures, functions, growth, origins, evolution and distribution of living organisms. <strong>Technology</strong> is the application of scientific knowledge, skills, methods and processes for production of devices and tools. The blend of biology and technology forms <strong>biotechnology</strong> — utilizing biological systems to develop useful products.</p>
+
+<div class="bg-white rounded-xl border border-gray-100 p-5 mb-6">
+<h4 class="font-semibold text-gray-800 text-sm mb-3">Uses of Technology in Biology</h4>
+<ul class="text-xs text-gray-600 space-y-1.5">
+<li><strong>Biochemical studies:</strong> investigate carbohydrates, proteins, lipids, nucleic acids</li>
+<li><strong>Biomedical studies:</strong> chemical components of medicinal plants</li>
+<li><strong>Biophysical studies:</strong> physical devices to gather biological info at all scales</li>
+<li><strong>Environmental studies:</strong> interactions of humans with the environment</li>
+<li><strong>Bioinformatics:</strong> computer technology to collect, store, analyze biological data (DNA/amino acid sequences)</li>
+<li><strong>Biogeographical info:</strong> distribution of species along geographic ecosystems</li>
+</ul>
+</div>
+
+<div class="grid sm:grid-cols-2 gap-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-teal-700 mb-1.5">Technological Devices</div><ul class="text-[11px] text-gray-500 space-y-1"><li>• Digital thermometer</li><li>• Pregnancy urine test (HCG detection)</li><li>• Diabetic blood test</li><li>• HIV test kit</li><li>• Microscope</li></ul></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-teal-700 mb-1.5">Advanced Devices</div><ul class="text-[11px] text-gray-500 space-y-1"><li>• CT Scan (Computed Tomography)</li><li>• PET Scan (Positron Emission Tomography)</li><li>• GPS (Geographical Position System)</li><li>• Body fat calculator</li><li>• CITS (Computer Info Tech Scanning)</li></ul></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:alert-triangle"></span> Impacts on Society & Nature</h3>
+<div class="grid sm:grid-cols-2 gap-4 mb-6">
+<div class="bg-green-50 border border-green-200 rounded-xl p-4"><div class="text-xs font-semibold text-green-800 mb-2">Positive Impacts</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Food security through increased productivity</li><li>• Improved medicine and disease treatment</li><li>• Better energy and clean water supply</li><li>• Increased industrial production via microbes</li><li>• Antibiotics for bacterial infections</li></ul></div>
+<div class="bg-red-50 border border-red-200 rounded-xl p-4"><div class="text-xs font-semibold text-red-800 mb-2">Negative Impacts</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Biological weapon production</li><li>• Sex selection destroying natural balance</li><li>• Industrial emissions polluting air/water</li><li>• Biochemical agents causing toxicity</li><li>• Pesticides and fertilizers causing biohazards</li></ul></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:shield-check"></span> Ethical Issues in Biology</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Ethical issues in biology concern the rightness or wrongness of using biological discoveries. They include the commercialization of human organs, assisted reproduction techniques, and manipulation of biological systems.</p>
+
+<div class="bg-teal-50 border border-teal-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-teal-800 text-sm mb-3">The Three R's Principle (Ethical Treatment of Animals)</h4>
+<div class="space-y-2">
+<div class="flex items-start gap-2"><span class="w-6 h-6 rounded-md bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-teal-700">R</span><div class="text-xs text-gray-600"><strong>Reduction:</strong> Minimize the number of animals used in experiments by improving experimental techniques and sharing information.</div></div>
+<div class="flex items-start gap-2"><span class="w-6 h-6 rounded-md bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-teal-700">R</span><div class="text-xs text-gray-600"><strong>Refinement:</strong> Reduce suffering of animals using less invasive techniques, better medical care, and better living conditions.</div></div>
+<div class="flex items-start gap-2"><span class="w-6 h-6 rounded-md bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-teal-700">R</span><div class="text-xs text-gray-600"><strong>Replacement:</strong> Substitute animal experiments with alternative techniques — cell cultures, biosynthesis, and computer simulated models.</div></div>
+</div>
+</div>
+
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-2">
+<h4 class="font-semibold text-amber-800 text-sm mb-2">Unethical Treatment of Plants</h4>
+<ul class="text-xs text-gray-600 space-y-1">
+<li>• Testing seeds/berries through destructive rays</li>
+<li>• Cutting tree terminals for experiments</li>
+<li>• Consumption of all seeds/fruits without conservation</li>
+<li>• Unplanned deforestation</li>
+<li>• Burning forests and seedlings for farmlands</li>
+</ul>
+</div>
+`,
+qs:[
+{q:"Which of the following technologies were imitated from nature? (Select all that apply)",o:["Aircraft wings from birds and bats","Bullet train nose from kingfisher beak","Injection needle from mosquito proboscis","Robotic arm from spider web","Bulletproof vests from spider silk"],a:[0,1,2,4]},
+{q:"Which of the following are positive impacts of biology and technology? (Select all that apply)",o:["Food security through increased productivity","Biological weapon production","Improved medicine and disease treatment","Industrial emissions polluting air","Creating antibiotics for bacterial infections"],a:[0,2,4]},
+{q:"Which are uses of technology in biology? (Select all that apply)",o:["Biochemical studies","Bioinformatics","Biogeographical information studies","Deforestation","Biomedical studies"],a:[0,1,2,4]},
+{q:"The Three R's principle for ethical animal treatment includes: (Select all that apply)",o:["Reduction of animal numbers","Refinement to reduce suffering","Replacement with alternatives","Reproduction of test animals","Removal of all experiments"],a:[0,1,2]},
+{q:"Which are examples of unethical treatment of plants? (Select all that apply)",o:["Planting new trees","Testing seeds through destructive rays","Burning forests for farmlands","Consuming all fruits without conservation","Unplanned deforestation"],a:[1,2,3,4]},
+{q:"Which technological devices are used in biological studies? (Select all that apply)",o:["CT Scan","PET Scan","GPS","Microscope","Pregnancy urine test"],a:[0,1,2,3,4]},
+{q:"Which statements about biotechnology are correct? (Select all that apply)",o:["It blends biology and technology","It utilizes biological systems to develop products","It only deals with computer technology","It includes using yeasts to produce bread and beer","It cannot solve complex human problems"],a:[0,1,3]},
+{q:"Which are negative impacts of technology on the natural world? (Select all that apply)",o:["Industrial emissions polluting clean air","Biochemical agents causing toxicity","Pesticides causing biohazards","Better supply of clean water","Improved health and longevity"],a:[0,1,2]}
+],ans:[[0,1,2,4],[0,2,4],[0,1,2,3],[0,1,2],[1,2,3,4],[0,1,2,3,4],[0,1,3],[0,1,2]]},
+
+{id:2,num:"02",title:"Animals",sub:"Characteristics, Reproduction & Homeostasis",icon:"lucide:paw-print",grad:"from-amber-400 to-orange-500",bg:"bg-amber-50",bdr:"border-amber-200",tags:["Vertebrates","Reproduction","Metamorphosis","Homeostasis"],img:"https://picsum.photos/seed/animals2024eth/600/400.jpg",
+obj:"Describe characteristics of animals, differentiate vertebrates and invertebrates, compare reproduction across animal groups, explain animal behavior, and discuss homeostasis including thermoregulation and osmoregulation.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-orange-500" data-icon="lucide:scan-search"></span> Characteristics of Animals</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-5">Animals are multicellular, eukaryotic organisms that are heterotrophic (cannot make their own food). They lack cell walls, have specialized tissues, and most can move voluntarily. Animals are divided into two major groups: <strong>invertebrates</strong> (no backbone) and <strong>vertebrates</strong> (with backbone).</p>
+
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-amber-800 text-sm mb-3">Invertebrates vs. Vertebrates</h4>
+<div class="grid sm:grid-cols-2 gap-3">
+<div class="bg-white rounded-lg p-3 border border-amber-100"><div class="text-xs font-semibold text-amber-700 mb-1">Invertebrates</div><ul class="text-[11px] text-gray-500 space-y-0.5"><li>• No vertebral column</li><li>• Examples: insects, worms, mollusks, arachnids</li><li>• ~97% of all animal species</li></ul></div>
+<div class="bg-white rounded-lg p-3 border border-amber-100"><div class="text-xs font-semibold text-amber-700 mb-1">Vertebrates</div><ul class="text-[11px] text-gray-500 space-y-0.5"><li>• Have vertebral column (backbone)</li><li>• Examples: fish, amphibians, reptiles, birds, mammals</li><li>• ~3% of all animal species</li></ul></div>
+</div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-orange-500" data-icon="lucide:heart"></span> Reproduction in Animals</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Animals reproduce either <strong>asexually</strong> (budding, fragmentation, binary fission) or <strong>sexually</strong> (fusion of gametes). Different vertebrate groups show diverse reproductive strategies:</p>
+
+<div class="space-y-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="flex items-center gap-2 mb-2"><span class="iconify text-orange-400" data-icon="lucide:bug"></span><strong class="text-sm text-gray-800">Insects</strong></div><p class="text-xs text-gray-600">Undergo <strong>complete metamorphosis</strong> (egg → larva → pupa → adult, e.g., butterfly) or <strong>incomplete metamorphosis</strong> (egg → nymph → adult, e.g., grasshopper). The nymph resembles a miniature adult.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="flex items-center gap-2 mb-2"><span class="iconify text-orange-400" data-icon="lucide:fish"></span><strong class="text-sm text-gray-800">Frog (Amphibian)</strong></div><p class="text-xs text-gray-600">External fertilization in water. Eggs hatch into tadpoles (aquatic, gills, tail) which metamorphose into adult frogs (terrestrial, lungs, legs). Amplexus is the mating embrace.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="flex items-center gap-2 mb-2"><span class="iconify text-orange-400" data-icon="lucide:snail"></span><strong class="text-sm text-gray-800">Crocodiles (Reptile)</strong></div><p class="text-xs text-gray-600">Internal fertilization. Lay eggs in nests on land. Sex determination is temperature-dependent. Mother guards the nest and helps hatchlings reach water.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="flex items-center gap-2 mb-2"><span class="iconify text-orange-400" data-icon="lucide:bird"></span><strong class="text-sm text-gray-800">Birds</strong></div><p class="text-xs text-gray-600">Internal fertilization. Lay amniotic eggs with hard shells. Parents incubate eggs and care for hatchlings. Unique adaptations include beaks, feathers, and hollow bones for flight.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="flex items-center gap-2 mb-2"><span class="iconify text-orange-400" data-icon="lucide:rabbit"></span><strong class="text-sm text-gray-800">Rat (Mammal)</strong></div><p class="text-xs text-gray-600">Internal fertilization. Viviparous (give birth to live young). Nourish young through mammary glands. Rats have short gestation (~21-23 days) and large litter sizes.</p></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-orange-500" data-icon="lucide:ant"></span> Economic Importance of Insects</h3>
+<div class="grid sm:grid-cols-2 gap-3 mb-6">
+<div class="bg-green-50 border border-green-200 rounded-xl p-4"><div class="text-xs font-semibold text-green-800 mb-1.5">Beneficial Aspects</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Pollination of crops (bees, butterflies)</li><li>• Silk production (silkworms)</li><li>• Honey production (bees)</li><li>• Biological pest control (ladybugs)</li><li>• Decomposition and soil aeration</li><li>• Medicine source</li></ul></div>
+<div class="bg-red-50 border border-red-200 rounded-xl p-4"><div class="text-xs font-semibold text-red-800 mb-1.5">Harmful Aspects</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Crop damage (locusts, caterpillars)</li><li>• Disease transmission (mosquitoes — malaria, tsetse — sleeping sickness)</li><li>• Stored grain destruction (weevils)</li><li>• Damage to furniture/clothing (termites, moths)</li><li>• Parasitism (ticks, lice, fleas)</li></ul></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-orange-500" data-icon="lucide:brain"></span> Animal Behavior</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-3"><strong>Innate behavior</strong> is inherited (instincts, reflexes, taxis, migration). <strong>Learned behavior</strong> is acquired through experience (habituation, imprinting, conditioning, insight learning). Behavior patterns include rhythmic (circadian), territorial, courtship, and social behaviors.</p>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-orange-500" data-icon="lucide:thermometer"></span> Homeostasis in Animals</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Homeostasis is the maintenance of a stable internal environment. It is controlled primarily through <strong>negative feedback mechanisms</strong>.</p>
+<div class="space-y-3 mb-2">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Thermoregulation:</strong><p class="text-xs text-gray-600 mt-1">Endotherms (birds, mammals) generate heat internally. Ectotherms (reptiles, amphibians) rely on external heat. Mechanisms include sweating, shivering, vasodilation/vasoconstriction, and behavioral adaptations (basking, seeking shade).</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Osmoregulation:</strong><p class="text-xs text-gray-600 mt-1">Regulation of water and solute balance. Kidneys filter blood, reabsorb useful substances, and excrete waste as urine. Marine fish drink water and excrete salt; freshwater fish absorb water and excrete dilute urine.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Blood Sugar Regulation:</strong><p class="text-xs text-gray-600 mt-1">Insulin (pancreas) lowers blood glucose by promoting glucose uptake. Glucagon raises blood glucose by stimulating glycogen breakdown. This is a negative feedback loop maintaining blood sugar around 90 mg/dL.</p></div>
+</div>
+`,
+qs:[
+{q:"Which of the following are characteristics of animals? (Select all that apply)",o:["Multicellular","Eukaryotic","Autotrophic","Heterotrophic","Lack cell walls"],a:[0,1,3,4]},
+{q:"Which animals undergo complete metamorphosis? (Select all that apply)",o:["Butterfly","Grasshopper","Mosquito","Housefly","Beetle"],a:[0,2,3,4]},
+{q:"Which are beneficial aspects of insects? (Select all that apply)",o:["Pollination of crops","Silk production","Disease transmission","Honey production","Biological pest control"],a:[0,1,3,4]},
+{q:"Which are examples of innate behavior? (Select all that apply)",o:["Reflexes","Instincts","Habituation","Taxis","Migration"],a:[0,1,3,4]},
+{q:"Which mechanisms are involved in thermoregulation? (Select all that apply)",o:["Sweating","Shivering","Photosynthesis","Vasodilation","Seeking shade"],a:[0,1,3,4]},
+{q:"Which statements about frog reproduction are correct? (Select all that apply)",o:["Fertilization is external","Eggs are laid on land only","Tadpoles have gills and tails","Metamorphosis produces an adult with lungs","Crocodiles have similar reproduction to frogs"],a:[0,2,3]},
+{q:"Which are harmful aspects of insects? (Select all that apply)",o:["Crop damage by locusts","Malaria transmission by mosquitoes","Pollination of crops","Stored grain destruction by weevils","Parasitism by ticks and lice"],a:[0,1,3,4]},
+{q:"Which are involved in blood sugar regulation? (Select all that apply)",o:["Insulin lowers blood glucose","Glucagon raises blood glucose","The process occurs in the kidneys","It is a negative feedback mechanism","Blood sugar is maintained around 90 mg/dL"],a:[0,1,3,4]}
+],ans:[[0,1,3,4],[0,2,3,4],[0,1,3,4],[0,1,3,4],[0,1,3,4],[0,2,3],[0,1,3,4],[0,1,3,4]]},
+
+{id:3,num:"03",title:"Enzymes",sub:"Structure, Function & Applications",icon:"lucide:flask-round",grad:"from-violet-400 to-purple-600",bg:"bg-violet-50",bdr:"border-violet-200",tags:["Catalysts","Lock & Key","Kinetics","Denaturation"],img:"https://picsum.photos/seed/enzymes2024eth/600/400.jpg",
+obj:"Understand what enzymes are, their properties and functions, protein structures, enzyme-substrate models, regulation, classification, factors affecting enzyme action, kinetics, and industrial applications including Ethiopian malting traditions.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-purple-500" data-icon="lucide:atom"></span> What Are Enzymes?</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-5">Enzymes are <strong>biological catalysts</strong> — protein molecules that speed up biochemical reactions without being consumed. They lower the activation energy needed for reactions to proceed. Enzymes are specific: each enzyme acts on a particular substrate.</p>
+
+<div class="bg-violet-50 border border-violet-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-purple-800 text-sm mb-3">General Properties of Enzymes</h4>
+<ul class="text-xs text-gray-600 space-y-1.5">
+<li>• <strong>Protein nature:</strong> Most enzymes are proteins (some are RNA — ribozymes)</li>
+<li>• <strong>Catalytic:</strong> Speed up reactions by lowering activation energy</li>
+<li>• <strong>Specific:</strong> Each enzyme acts on a specific substrate (lock-and-key)</li>
+<li>• <strong>Not consumed:</strong> Remain unchanged after the reaction</li>
+<li>• <strong>Reversible:</strong> Can catalyze reactions in both directions</li>
+<li>• <strong>Sensitive:</strong> Affected by temperature, pH, and enzyme/substrate concentration</li>
+<li>• <strong>Denaturable:</strong> Lose function at extreme temperature or pH</li>
+</ul>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-purple-500" data-icon="lucide:layers"></span> Protein Structures</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Enzymes are proteins with four levels of structure:</p>
+<div class="space-y-2 mb-6">
+<div class="bg-white rounded-lg border border-gray-100 p-3 flex items-start gap-3"><span class="w-6 h-6 rounded bg-purple-100 flex items-center justify-center text-[10px] font-bold text-purple-700 shrink-0">1°</span><div class="text-xs text-gray-600"><strong>Primary:</strong> Linear sequence of amino acids linked by peptide bonds. Determines all other levels.</div></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3 flex items-start gap-3"><span class="w-6 h-6 rounded bg-purple-100 flex items-center justify-center text-[10px] font-bold text-purple-700 shrink-0">2°</span><div class="text-xs text-gray-600"><strong>Secondary:</strong> Folding into alpha-helices and beta-pleated sheets, held by hydrogen bonds.</div></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3 flex items-start gap-3"><span class="w-6 h-6 rounded bg-purple-100 flex items-center justify-center text-[10px] font-bold text-purple-700 shrink-0">3°</span><div class="text-xs text-gray-600"><strong>Tertiary:</strong> 3D shape formed by interactions between R-groups (disulfide bonds, ionic bonds, hydrophobic interactions). Gives the enzyme its active site shape.</div></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3 flex items-start gap-3"><span class="w-6 h-6 rounded bg-purple-100 flex items-center justify-center text-[10px] font-bold text-purple-700 shrink-0">4°</span><div class="text-xs text-gray-600"><strong>Quaternary:</strong> Multiple polypeptide chains (subunits) assembled together (e.g., hemoglobin has 4 subunits).</div></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-purple-500" data-icon="lucide:key"></span> Enzyme-Substrate Models</h3>
+<div class="grid sm:grid-cols-2 gap-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-purple-700 mb-1.5">Lock and Key Model</div><p class="text-[11px] text-gray-600">The enzyme (lock) has a rigid active site that exactly fits the substrate (key). Very specific but doesn't explain induced fit.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-purple-700 mb-1.5">Induced Fit Model</div><p class="text-[11px] text-gray-600">The active site changes shape slightly when the substrate binds, improving the fit. More widely accepted model.</p></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-purple-500" data-icon="lucide:sliders-horizontal"></span> Factors Affecting Enzyme Action</h3>
+<div class="space-y-2 mb-6">
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Temperature:</strong><p class="text-[11px] text-gray-600 mt-0.5">Rate increases with temperature until an optimum (~37°C for human enzymes). Beyond optimum, the enzyme denatures (loses shape and function).</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">pH:</strong><p class="text-[11px] text-gray-600 mt-0.5">Each enzyme has an optimum pH (e.g., pepsin — pH 2, trypsin — pH 8). Extreme pH causes denaturation.</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Substrate concentration:</strong><p class="text-[11px] text-gray-600 mt-0.5">Rate increases with more substrate until all active sites are saturated (Vmax reached).</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Enzyme concentration:</strong><p class="text-[11px] text-gray-600 mt-0.5">More enzyme molecules increase reaction rate, provided substrate is not limiting.</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Inhibitors:</strong><p class="text-[11px] text-gray-600 mt-0.5">Competitive inhibitors compete for the active site. Non-competitive inhibitors bind elsewhere, changing the enzyme's shape.</p></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-purple-500" data-icon="lucide:factory"></span> Industrial Applications & Ethiopian Malting</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Enzymes are widely used in industry: detergents (proteases, lipases), food processing (amylases in baking), brewing, textile, and pharmaceutical industries.</p>
+<div class="bg-violet-50 border border-violet-200 rounded-xl p-5 mb-2">
+<h4 class="font-semibold text-purple-800 text-sm mb-2">Malting in Ethiopian Tradition</h4>
+<p class="text-xs text-gray-600 mb-2">Malting is the process of germinating cereal grains (barley, sorghum, teff) to activate enzymes that convert starch into fermentable sugars. It is essential for traditional Ethiopian alcohol production like <strong>tella</strong> and <strong>areqi</strong>.</p>
+<p class="text-xs text-gray-600"><strong>Steps:</strong> Steeping → Germination (enzyme activation) → Kilning (drying to stop germination) → Mashing (sugar extraction) → Fermentation.</p>
+</div>
+`,
+qs:[
+{q:"Which are general properties of enzymes? (Select all that apply)",o:["They are biological catalysts","They are consumed in reactions","They are protein in nature","They lower activation energy","They are specific to substrates"],a:[0,2,3,4]},
+{q:"Which levels of protein structure exist? (Select all that apply)",o:["Primary","Secondary","Tertiary","Quaternary","Pentenary"],a:[0,1,2,3]},
+{q:"Which factors affect enzyme action? (Select all that apply)",o:["Temperature","pH","Substrate concentration","Hair color","Enzyme concentration"],a:[0,1,2,4]},
+{q:"Which statements about enzyme denaturation are correct? (Select all that apply)",o:["It occurs at extreme temperatures","It occurs at extreme pH values","The enzyme loses its 3D shape","The enzyme works faster after denaturation","It is usually irreversible"],a:[0,1,2,4]},
+{q:"Which are differences between lock-and-key and induced fit models? (Select all that apply)",o:["Lock-and-key has a rigid active site","Induced fit involves shape change","Lock-and-key is more widely accepted","Induced fit explains more enzyme behaviors","Lock-and-key cannot explain competitive inhibition"],a:[0,1,3]},
+{q:"Which enzymes are used in industrial applications? (Select all that apply)",o:["Proteases in detergents","Amylases in baking","DNA polymerase in welding","Lipases in food processing","Cellulases in textile industry"],a:[0,1,3,4]},
+{q:"Which steps are part of the malting process? (Select all that apply)",o:["Steeping","Germination","Kilning","Mashing","Photosynthesis"],a:[0,1,2,3]},
+{q:"Which statements about enzyme kinetics are correct? (Select all that apply)",o:["Vmax is reached when all active sites are saturated","Increasing substrate always increases rate indefinitely","Competitive inhibitors bind to the active site","Non-competitive inhibitors change enzyme shape","Optimum temperature for human enzymes is about 37°C"],a:[0,2,3,4]}
+],ans:[[0,2,3,4],[0,1,2,3],[0,1,2,4],[0,1,2,4],[0,1,3],[0,1,3,4],[0,1,2,3],[0,2,3,4]]},
+
+{id:4,num:"04",title:"Genetics",sub:"DNA, Inheritance & Genetic Disorders",icon:"lucide:dna",grad:"from-blue-400 to-indigo-600",bg:"bg-blue-50",bdr:"border-blue-200",tags:["DNA & RNA","Mendel","Pedigree","Gene Therapy"],img:"https://picsum.photos/seed/genetics2024eth/600/400.jpg",
+obj:"Understand DNA/RNA structure and function, DNA replication, protein synthesis, Mendelian and non-Mendelian inheritance, sex determination, pedigree analysis, genetic disorders, gene therapy, breeding, and bioinformatics.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:dna"></span> Structure of DNA and RNA</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4"><strong>DNA</strong> (deoxyribonucleic acid) is a double helix of nucleotides. Each nucleotide has: deoxyribose sugar, phosphate group, and a nitrogenous base (A, T, G, C). A pairs with T (2 H-bonds); G pairs with C (3 H-bonds). <strong>RNA</strong> has ribose sugar, is single-stranded, and uses U instead of T.</p>
+
+<div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-blue-800 text-sm mb-3">DNA Replication (Semi-Conservative)</h4>
+<ol class="text-xs text-gray-600 space-y-1 list-decimal list-inside">
+<li><strong>Helicase</strong> unwinds the double helix</li>
+<li><strong>Primase</strong> adds RNA primers</li>
+<li><strong>DNA Polymerase III</strong> adds nucleotides (5'→3' direction); leading strand continuous, lagging strand in Okazaki fragments</li>
+<li><strong>DNA Polymerase I</strong> replaces RNA primers with DNA</li>
+<li><strong>Ligase</strong> joins Okazaki fragments</li>
+</ol>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:file-text"></span> Protein Synthesis</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-2"><strong>Transcription</strong> (in nucleus): RNA polymerase reads DNA template → mRNA is produced (A→U, T→A, G→C, C→G). mRNA is processed (5' cap, poly-A tail, intron splicing).</p>
+<p class="text-gray-600 text-sm leading-relaxed mb-4"><strong>Translation</strong> (at ribosomes): mRNA codons are read; tRNA brings amino acids; amino acids are linked by peptide bonds to form a polypeptide (protein).</p>
+
+<div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5 mb-6 text-center">
+<div class="flex items-center justify-center gap-3 py-3">
+<div class="bg-white rounded-lg px-4 py-2 border border-blue-200 text-sm font-semibold text-indigo-700">DNA</div>
+<span class="iconify text-indigo-400" data-icon="lucide:arrow-right"></span>
+<div class="bg-white rounded-lg px-4 py-2 border border-blue-200 text-sm font-semibold text-indigo-700">mRNA</div>
+<span class="iconify text-indigo-400" data-icon="lucide:arrow-right"></span>
+<div class="bg-white rounded-lg px-4 py-2 border border-blue-200 text-sm font-semibold text-indigo-700">Protein</div>
+</div>
+<p class="text-[10px] text-indigo-400 mt-1">Transcription → Translation (Central Dogma)</p>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:square-dot"></span> Mendelian Inheritance</h3>
+<div class="space-y-2 mb-6">
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Monohybrid Cross:</strong><p class="text-[11px] text-gray-600 mt-0.5">Cross involving one trait. F2 ratio = 3:1 (dominant:recessive). Example: Tt × Tt → TT, Tt, Tt, tt.</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Dihybrid Cross:</strong><p class="text-[11px] text-gray-600 mt-0.5">Cross involving two traits. F2 ratio = 9:3:3:1. Law of Independent Assortment applies.</p></div>
+<div class="bg-white rounded-lg border border-gray-100 p-3"><strong class="text-xs text-gray-800">Test Cross:</strong><p class="text-[11px] text-gray-600 mt-0.5">Crossing an individual with a homozygous recessive to determine if it is homozygous or heterozygous dominant.</p></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:shuffle"></span> Non-Mendelian Inheritance</h3>
+<ul class="text-xs text-gray-600 space-y-1.5 mb-6">
+<li><strong>Incomplete dominance:</strong> Heterozygote shows intermediate phenotype (e.g., red × white = pink snapdragons)</li>
+<li><strong>Co-dominance:</strong> Both alleles expressed equally (e.g., AB blood type)</li>
+<li><strong>Multiple alleles:</strong> More than two alleles exist for a gene (e.g., ABO blood groups: Iᴬ, Iᴮ, i)</li>
+<li><strong>Sex-linked inheritance:</strong> Genes on X chromosome (e.g., color blindness, hemophilia — more common in males)</li>
+<li><strong>Rh factor:</strong> Rh+ (dominant) and Rh- (recessive); Rh incompatibility can affect pregnancy</li>
+<li><strong>Environmental effects:</strong> Environment influences phenotype (e.g., temperature affects coat color in Siamese cats)</li>
+</ul>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:git-branch"></span> Sex Determination</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">In humans, sex is determined by XX (female) and XY (male) chromosomes. The SRY gene on the Y chromosome triggers male development. During meiosis, females produce only X gametes; males produce X and Y gametes.</p>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-indigo-500" data-icon="lucide:activity"></span> Genetic Disorders & Gene Therapy</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4"><strong>Genetic disorders</strong> include sickle cell anemia (autosomal recessive), cystic fibrosis, Huntington's disease (autosomal dominant), Down syndrome (trisomy 21), and Klinefelter syndrome (XXY). <strong>Gene therapy</strong> involves inserting a normal gene to replace a defective one — potential treatment for genetic diseases.</p>
+
+<div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-2">
+<h4 class="font-semibold text-blue-800 text-sm mb-2">Additional Topics</h4>
+<ul class="text-xs text-gray-600 space-y-1">
+<li><strong>Pedigree analysis:</strong> Family tree diagram showing inheritance patterns; helps identify carriers and predict risks</li>
+<li><strong>Genetic testing & counseling:</strong> Detect genetic disorders, inform prospective parents of risks</li>
+<li><strong>Breeding:</strong> Selective breeding, inbreeding, hybridization; Ethiopian farmers have indigenous knowledge of crop/animal selection</li>
+<li><strong>Bioinformatics:</strong> Using computers to analyze DNA sequences, protein structures, and evolutionary relationships</li>
+</ul>
+</div>
+`,
+qs:[
+{q:"Which bases pair together in DNA? (Select all that apply)",o:["Adenine — Thymine","Guanine — Cytosine","Adenine — Guanine","Thymine — Cytosine","Adenine — Uracil (in RNA)"],a:[0,1,4]},
+{q:"Which enzymes are involved in DNA replication? (Select all that apply)",o:["Helicase","Primase","DNA Polymerase","Ligase","RNA Polymerase"],a:[0,1,2,3]},
+{q:"Which are types of non-Mendelian inheritance? (Select all that apply)",o:["Incomplete dominance","Co-dominance","Multiple alleles","Sex-linked inheritance","Standard dominant-recessive only"],a:[0,1,2,3]},
+{q:"Which statements about protein synthesis are correct? (Select all that apply)",o:["Transcription occurs in the nucleus","Translation occurs at ribosomes","mRNA is produced during translation","tRNA brings amino acids during translation","Introns are spliced out of pre-mRNA"],a:[0,1,3,4]},
+{q:"Which are examples of genetic disorders? (Select all that apply)",o:["Sickle cell anemia","Down syndrome","Huntington's disease","Common cold","Cystic fibrosis"],a:[0,1,2,4]},
+{q:"Which statements about sex determination in humans are correct? (Select all that apply)",o:["Females are XX","Males are XY","The SRY gene triggers male development","Females produce X and Y gametes","Males produce X and Y gametes"],a:[0,1,2,4]},
+{q:"Which are true about pedigree analysis? (Select all that apply)",o:["It shows inheritance patterns in a family","It helps identify carriers of genetic disorders","It cannot predict genetic risks","Males are typically represented by squares","Females are typically represented by circles"],a:[0,1,3,4]},
+{q:"Which are true about bioinformatics? (Select all that apply)",o:["It uses computer technology to analyze biological data","It analyzes DNA and amino acid sequences","It is only used in physics","It helps study evolutionary relationships","It cannot analyze protein structures"],a:[0,1,3]}
+],ans:[[0,1,4],[0,1,2,3],[0,1,2,3],[0,1,3,4],[0,1,2,4],[0,1,2,4],[0,1,3,4],[0,1,3]]},
+
+{id:5,num:"05",title:"Human Body Systems",sub:"Musculoskeletal, Reproductive & Health",icon:"lucide:heart-pulse",grad:"from-rose-400 to-red-500",bg:"bg-rose-50",bdr:"border-rose-200",tags:["Muscles","Skeleton","Reproduction","Family Planning"],img:"https://picsum.photos/seed/humanbody2024eth/600/400.jpg",
+obj:"Understand the musculoskeletal system, human reproductive system, gametogenesis, fertilization, contraceptives, infertility, STIs, harmful traditional practices, family planning, and effects of substance abuse.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-rose-500" data-icon="lucide:bone"></span> Human Musculoskeletal System</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">The musculoskeletal system provides support, movement, and protection. It consists of bones (skeleton), muscles, and joints.</p>
+
+<div class="bg-rose-50 border border-rose-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-rose-800 text-sm mb-3">Types of Muscles</h4>
+<div class="grid sm:grid-cols-3 gap-3">
+<div class="bg-white rounded-lg p-3 border border-rose-100"><div class="text-xs font-semibold text-rose-700 mb-1">Skeletal</div><ul class="text-[10px] text-gray-500 space-y-0.5"><li>• Attached to bones</li><li>• Voluntary control</li><li>• Striated appearance</li><li>• Multi-nucleated</li></ul></div>
+<div class="bg-white rounded-lg p-3 border border-rose-100"><div class="text-xs font-semibold text-rose-700 mb-1">Smooth</div><ul class="text-[10px] text-gray-500 space-y-0.5"><li>• Walls of hollow organs</li><li>• Involuntary control</li><li>• No striations</li><li>• Single nucleus</li></ul></div>
+<div class="bg-white rounded-lg p-3 border border-rose-100"><div class="text-xs font-semibold text-rose-700 mb-1">Cardiac</div><ul class="text-[10px] text-gray-500 space-y-0.5"><li>• Heart only</li><li>• Involuntary control</li><li>• Striated</li><li>• Branched, single nucleus</li></ul></div>
+</div>
+</div>
+
+<p class="text-gray-600 text-sm leading-relaxed mb-4"><strong>Skeletal muscles</strong> work in antagonistic pairs (e.g., biceps flexes, triceps extends). The <strong>axial skeleton</strong> (skull, vertebral column, rib cage) protects organs; the <strong>appendicular skeleton</strong> (limbs, girdles) enables movement. <strong>Joints</strong> include ball-and-socket (hip, shoulder), hinge (elbow, knee), and pivot (neck).</p>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-rose-500" data-icon="lucide:baby"></span> Human Reproductive System</h3>
+<div class="grid sm:grid-cols-2 gap-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-rose-700 mb-2">Male Reproductive System</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Testes — produce sperm and testosterone</li><li>• Epididymis — sperm maturation</li><li>• Vas deferens — sperm transport</li><li>• Seminal vesicles, prostate — seminal fluid</li><li>• Penis — delivers sperm</li></ul></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><div class="text-xs font-semibold text-rose-700 mb-2">Female Reproductive System</div><ul class="text-[11px] text-gray-600 space-y-1"><li>• Ovaries — produce ova and estrogen/progesterone</li><li>• Fallopian tubes — site of fertilization</li><li>• Uterus — implantation and fetal development</li><li>• Cervix — entrance to uterus</li><li>• Vagina — birth canal</li></ul></div>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-100 p-4 mb-6">
+<strong class="text-sm text-gray-800">Gametogenesis:</strong>
+<ul class="text-xs text-gray-600 space-y-1 mt-2">
+<li><strong>Spermatogenesis:</strong> In testes. One spermatogonium → 4 sperm cells. Occurs continuously from puberty.</li>
+<li><strong>Oogenesis:</strong> In ovaries. One oogonium → 1 ovum + 3 polar bodies. Begins before birth, completes at ovulation.</li>
+</ul>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-100 p-4 mb-6">
+<strong class="text-sm text-gray-800">Menstrual Cycle:</strong>
+<p class="text-xs text-gray-600 mt-2">Controlled by hormones: <strong>FSH</strong> (follicle development), <strong>LH</strong> (ovulation), <strong>estrogen</strong> (uterine lining thickening), <strong>progesterone</strong> (maintains uterine lining). Both positive feedback (LH surge before ovulation) and negative feedback mechanisms regulate the cycle (~28 days).</p>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-rose-500" data-icon="lucide:shield-alert"></span> Contraceptives, STIs & Health Issues</h3>
+<div class="space-y-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Contraceptive Methods:</strong><p class="text-xs text-gray-600 mt-1">Barrier (condoms, diaphragm), hormonal (pills, injections, implants), intrauterine devices (IUDs), surgical (tubal ligation, vasectomy), and natural (rhythm method, withdrawal).</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Major STIs in Ethiopia:</strong><p class="text-xs text-gray-600 mt-1">HIV/AIDS, gonorrhea, syphilis, chlamydia, hepatitis B. Prevention: abstinence, condom use, faithfulness, testing.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Causes of Infertility:</strong><p class="text-xs text-gray-600 mt-1">Low sperm count, blocked fallopian tubes, hormonal imbalances, age, STIs, and lifestyle factors.</p></div>
+</div>
+
+<div class="bg-red-50 border border-red-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-red-800 text-sm mb-2">Harmful Traditional Practices & Substance Abuse</h4>
+<ul class="text-xs text-gray-600 space-y-1.5">
+<li><strong>Harmful practices:</strong> Female genital mutilation (FGM), early marriage, uvula cutting, milk tooth extraction</li>
+<li><strong>Alcohol effects:</strong> Impairs judgment, increases risky sexual behavior, liver damage</li>
+<li><strong>Khat effects:</strong> Stimulant, linked to increased STI transmission and unwanted pregnancy</li>
+<li><strong>Drug effects:</strong> Cannabis and other drugs impair decision-making, increase vulnerability to STIs</li>
+</ul>
+</div>
+
+<div class="bg-rose-50 border border-rose-200 rounded-xl p-5 mb-2">
+<h4 class="font-semibold text-rose-800 text-sm mb-2">Family Planning</h4>
+<p class="text-xs text-gray-600 mb-2">Family planning allows couples to determine the number and spacing of children. <strong>Risks of no family planning:</strong> maternal mortality, unsafe abortions, child malnutrition, economic burden.</p>
+<p class="text-xs text-gray-600"><strong>Services:</strong> Counseling, contraceptive supply, prenatal care, postnatal care. Available at health centers and hospitals throughout Ethiopia.</p>
+</div>
+`,
+qs:[
+{q:"Which are types of muscles in the human body? (Select all that apply)",o:["Skeletal muscle","Smooth muscle","Cardiac muscle","Elastic muscle","Nervous muscle"],a:[0,1,2]},
+{q:"Which are parts of the male reproductive system? (Select all that apply)",o:["Testes","Ovaries","Vas deferens","Fallopian tubes","Prostate gland"],a:[0,2,4]},
+{q:"Which hormones regulate the menstrual cycle? (Select all that apply)",o:["FSH","LH","Estrogen","Progesterone","Testosterone"],a:[0,1,2,3]},
+{q:"Which are contraceptive methods? (Select all that apply)",o:["Condoms","Hormonal pills","IUDs","Surgical methods","Blood transfusion"],a:[0,1,2,3]},
+{q:"Which are major STIs discussed in Ethiopia? (Select all that apply)",o:["HIV/AIDS","Gonorrhea","Syphilis","Common cold","Hepatitis B"],a:[0,1,2,4]},
+{q:"Which are harmful traditional practices? (Select all that apply)",o:["Female genital mutilation (FGM)","Early marriage","Vaccination","Uvula cutting","Milk tooth extraction"],a:[0,1,3,4]},
+{q:"Which effects are associated with alcohol and khat use? (Select all that apply)",o:["Impaired judgment","Increased STI transmission risk","Improved academic performance","Increased unwanted pregnancy risk","Liver damage (alcohol)"],a:[0,1,3,4]},
+{q:"Which are risks of lacking family planning? (Select all that apply)",o:["Maternal mortality","Unsafe abortions","Child malnutrition","Economic burden","Improved child health"],a:[0,1,2,3]}
+],ans:[[0,1,2],[0,2,4],[0,1,2,3],[0,1,2,3],[0,1,2,4],[0,1,3,4],[0,1,3,4],[0,1,2,3]]},
+
+{id:6,num:"06",title:"Population & Natural Resources",sub:"Growth, Conservation & Environment",icon:"lucide:globe",grad:"from-cyan-400 to-teal-600",bg:"bg-cyan-50",bdr:"border-cyan-200",tags:["Population Growth","Climate Change","Biodiversity","Conservation"],img:"https://picsum.photos/seed/population2024eth/600/400.jpg",
+obj:"Understand population size, density, and growth patterns; differentiate renewable and non-renewable resources; discuss conservation in Ethiopia; and analyze environmental impacts including climate change, ozone depletion, acid rain, and biodiversity loss.",
+content:`
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:users"></span> Population Size, Density & Dispersal</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4"><strong>Population size</strong> is the total number of individuals. <strong>Population density</strong> is the number per unit area. <strong>Dispersal</strong> describes how individuals are distributed: uniform, clumped, or random.</p>
+
+<div class="bg-teal-50 border border-teal-200 rounded-xl p-5 mb-6">
+<h4 class="font-semibold text-teal-800 text-sm mb-3">Exponential vs. Logistic Growth</h4>
+<div class="grid sm:grid-cols-2 gap-3">
+<div class="bg-white rounded-lg p-3 border border-teal-100"><div class="text-xs font-semibold text-teal-700 mb-1">Exponential (J-shaped)</div><p class="text-[11px] text-gray-600">Unlimited growth: population doubles at constant rate. Occurs when resources are unlimited. Not sustainable long-term.</p></div>
+<div class="bg-white rounded-lg p-3 border border-teal-100"><div class="text-xs font-semibold text-teal-700 mb-1">Logistic (S-shaped)</div><p class="text-[11px] text-gray-600">Growth slows as population approaches <strong>carrying capacity (K)</strong> — the maximum population the environment can support. More realistic model.</p></div>
+</div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:bar-chart-3"></span> Demographic Structure</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Population structure is shown through <strong>age-sex pyramids</strong>. Three types: <strong>expanding</strong> (wide base — high birth rate, developing nations), <strong>stable</strong> (balanced — developed nations), and <strong>contracting</strong> (narrow base — low birth rate, aging population). Population regulation occurs through <strong>density-dependent factors</strong> (competition, predation, disease) and <strong>density-independent factors</strong> (natural disasters, climate).</p>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:package"></span> Natural Resources</h3>
+<div class="grid sm:grid-cols-2 gap-3 mb-6">
+<div class="bg-green-50 border border-green-200 rounded-xl p-4"><div class="text-xs font-semibold text-green-800 mb-1.5">Renewable Resources</div><ul class="text-[11px] text-gray-600 space-y-0.5"><li>• Solar energy</li><li>• Wind energy</li><li>• Water (hydropower)</li><li>• Forests (if managed sustainably)</li><li>• Soil (if conserved)</li><li>• Wildlife (if protected)</li></ul></div>
+<div class="bg-orange-50 border border-orange-200 rounded-xl p-4"><div class="text-xs font-semibold text-orange-800 mb-1.5">Non-Renewable Resources</div><ul class="text-[11px] text-gray-600 space-y-0.5"><li>• Fossil fuels (coal, oil, natural gas)</li><li>• Minerals (gold, iron, copper)</li><li>• Metals (aluminum, steel)</li><li>• Nuclear fuels (uranium)</li><li>• Formed over millions of years</li><li>• Cannot be replaced once used</li></ul></div>
+</div>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:tree-pine"></span> Conservation in Ethiopia</h3>
+<p class="text-gray-600 text-sm leading-relaxed mb-4">Ethiopia has established national parks (Simien Mountains, Bale Mountains, Awash), wildlife reserves, and protected areas. Conservation strategies include afforestation, soil conservation (terracing), wildlife protection laws, and community-based natural resource management.</p>
+
+<h3 class="text-lg font-semibold text-bio-900 mb-3 flex items-center gap-2"><span class="iconify text-teal-500" data-icon="lucide:alert-circle"></span> Environmental Impacts of Human Activities</h3>
+<div class="space-y-3 mb-6">
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Climate Change:</strong><p class="text-xs text-gray-600 mt-1">Long-term shifts in temperature and weather patterns. Caused primarily by greenhouse gas emissions (CO₂, CH₄, N₂O). Leads to erratic rainfall, droughts, and floods — particularly affecting Ethiopian agriculture.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Global Warming:</strong><p class="text-xs text-gray-600 mt-1">Rise in Earth's average temperature due to greenhouse effect. Burning fossil fuels and deforestation are main causes. Melting ice caps, rising sea levels, habitat destruction.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Ozone Layer Depletion:</strong><p class="text-xs text-gray-600 mt-1">Ozone (O₃) in the stratosphere blocks harmful UV radiation. CFCs (chlorofluorocarbons) break down ozone. Leads to increased UV exposure → skin cancer, crop damage.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Acid Rain:</strong><p class="text-xs text-gray-600 mt-1">SO₂ and NOₓ from industrial emissions combine with water vapor → sulfuric/nitric acid. Damages forests, aquatic life, buildings, and soil.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Loss of Biodiversity:</strong><p class="text-xs text-gray-600 mt-1">Habitat destruction, overexploitation, pollution, invasive species, and climate change cause species extinction. Ethiopia's endemic species (Ethiopian wolf, Walia ibex) are threatened.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Toxic Bioaccumulation:</strong><p class="text-xs text-gray-600 mt-1">Toxins (heavy metals, pesticides) accumulate in organisms and increase in concentration up the food chain (biomagnification). Top predators are most affected.</p></div>
+<div class="bg-white rounded-xl border border-gray-100 p-4"><strong class="text-sm text-gray-800">Resource Depletion:</strong><p class="text-xs text-gray-600 mt-1">Overuse of water, soil degradation, deforestation, and overfishing deplete resources faster than they can regenerate.</p></div>
+</div>
+
+<div class="bg-teal-50 border border-teal-200 rounded-xl p-5 mb-2">
+<h4 class="font-semibold text-teal-800 text-sm mb-2">Indigenous Conservation Practices in Ethiopia</h4>
+<ul class="text-xs text-gray-600 space-y-1">
+<li><strong>Church forests:</strong> Ethiopian Orthodox churches preserve forest patches around churches</li>
+<li><strong>Sacred groves:</strong> Communities protect certain forest areas for cultural/spiritual reasons</li>
+<li><strong>Traditional terracing:</strong> Soil conservation on slopes in highland areas</li>
+<li><strong>Community grazing management:</strong> Rotational grazing to prevent overgrazing</li>
+<li><strong>Local bylaws (serg)</strong> — community rules restricting tree cutting and resource use</li>
+</ul>
+</div>
+`,
+qs:[
+{q:"Which are renewable resources? (Select all that apply)",o:["Solar energy","Fossil fuels","Wind energy","Water/hydropower","Minerals"],a:[0,2,3]},
+{q:"Which are density-dependent factors that regulate population? (Select all that apply)",o:["Competition","Predation","Natural disasters","Disease","Parasitism"],a:[0,1,3,4]},
+{q:"Which are environmental impacts of human activities? (Select all that apply)",o:["Climate change","Global warming","Ozone layer depletion","Acid rain","Increased biodiversity"],a:[0,1,2,3]},
+{q:"Which statements about logistic growth are correct? (Select all that apply)",o:["It produces an S-shaped curve","Growth slows near carrying capacity","Resources are unlimited","It is more realistic than exponential growth","Population can exceed carrying capacity indefinitely"],a:[0,1,3]},
+{q:"Which contribute to loss of biodiversity? (Select all that apply)",o:["Habitat destruction","Overexploitation","Pollution","Invasive species","Conservation efforts"],a:[0,1,2,3]},
+{q:"Which are indigenous conservation practices in Ethiopia? (Select all that apply)",o:["Church forests","Sacred groves","Traditional terracing","Burning all forests","Community grazing management"],a:[0,1,2,3]},
+{q:"Which statements about bioaccumulation are correct? (Select all that apply)",o:["Toxins increase in concentration up the food chain","It is also called biomagnification","Top predators are least affected","Heavy metals and pesticides can bioaccumulate","It only affects aquatic organisms"],a:[0,1,3]},
+{q:"Which are non-renewable resources? (Select all that apply)",o:["Coal","Solar energy","Natural gas","Iron ore","Wind energy"],a:[0,2,3]}
+],ans:[[0,2,3],[0,1,3,4],[0,1,2,3],[0,1,3],[0,1,2,3],[0,1,2,3],[0,1,3],[0,2,3]]}
+];
+
+let score=0;
+const submitted={};
+
+function goHome(){document.getElementById('home-view').classList.remove('hidden');document.getElementById('unit-view').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function goUnits(){goHome();setTimeout(()=>document.getElementById('units-sec').scrollIntoView({behavior:'smooth'}),100)}
+
+function openUnit(id){
+  const u=U.find(x=>x.id===id);if(!u)return;
+  document.getElementById('home-view').classList.add('hidden');
+  document.getElementById('unit-view').classList.remove('hidden');
+  document.getElementById('bc').textContent=`Unit ${u.num}: ${u.title}`;
+  document.getElementById('u-head').innerHTML=`
+    <div class="relative rounded-2xl overflow-hidden mb-7">
+      <img src="${u.img}" alt="${u.title}" class="w-full h-48 sm:h-64 object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 p-5 sm:p-7">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-white/70">Unit ${u.num}</span>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">${u.title}</h1>
+        <p class="text-white/80 text-sm">${u.sub}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5 mb-4">${u.tags.map(t=>`<span class="topic-tag text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-bio-50 text-bio-700 border border-bio-200 cursor-pointer">${t}</span>`).join('')}</div>
+    <div class="bg-bio-50 border border-bio-200 rounded-xl p-4 mb-2">
+      <div class="flex items-start gap-2.5">
+        <span class="iconify text-bio-500 mt-0.5" data-icon="lucide:target"></span>
+        <div><div class="text-xs font-semibold text-bio-800 mb-0.5">Learning Objective</div><p class="text-xs text-gray-600">${u.obj}</p></div>
+      </div>
+    </div>`;
+
+  document.getElementById('u-body').innerHTML=`
+    <div class="dna-bg rounded-2xl p-5 sm:p-7 mb-10 bg-white border border-gray-100 fade-up">${u.content}</div>
+    <div class="divider mb-10"></div>
+    <div id="quiz-${u.id}">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-9 h-9 rounded-xl bg-bio-100 flex items-center justify-center"><span class="iconify text-bio-600 text-lg" data-icon="lucide:check-square"></span></div>
+        <div><h2 class="text-xl font-semibold text-bio-950 tracking-tight">Unit Review Questions</h2><p class="text-xs text-gray-400">Select all correct answers for each question</p></div>
+      </div>
+      ${u.qs.map((q,qi)=>`
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 mb-4" id="q${u.id}-${qi}">
+          <p class="font-medium text-gray-800 text-sm mb-3"><span class="text-bio-600 font-semibold">Q${qi+1}.</span> ${q.q}</p>
+          <div class="space-y-1.5">
+            ${q.o.map((opt,oi)=>`
+              <label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer">
+                <input type="checkbox" name="q${u.id}-${qi}" value="${oi}" class="w-3.5 h-3.5 rounded border-gray-300 accent-emerald-600 shrink-0">
+                <span class="opt-lbl flex-1 text-xs text-gray-700 rounded-lg p-0.5 transition-all">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="fb${u.id}-${qi}" class="mt-2.5 text-xs hidden"></div>
+        </div>
+      `).join('')}
+      <button onclick="submitQ(${u.id})" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-bio-600 hover:bg-bio-700 text-white px-7 py-3 rounded-xl font-medium transition-all shadow-lg shadow-bio-200 text-sm mt-2">
+        <span class="iconify" data-icon="lucide:send"></span> Submit Answers
+      </button>
+      <div id="res${u.id}" class="mt-5 hidden"></div>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitQ(id){
+  const u=U.find(x=>x.id===id);if(!u)return;
+  let correct=0;
+  const alreadySubmitted=submitted[id]||false;
+  let pts=0;
+
+  u.qs.forEach((q,qi)=>{
+    const cbs=document.querySelectorAll(`input[name="q${id}-${qi}"]`);
+    const sel=[];cbs.forEach(c=>{if(c.checked)sel.push(+c.value)});
+    const ans=u.ans[qi];
+    const ok=sel.length===ans.length&&sel.every(s=>ans.includes(s));
+    const fb=document.getElementById(`fb${id}-${qi}`);
+    fb.classList.remove('hidden');
+    cbs.forEach(c=>{
+      c.disabled=true;const v=+c.value;const lbl=c.nextElementSibling;const par=c.closest('.quiz-opt');
+      if(ans.includes(v)){lbl.classList.add('correct-lbl');par.classList.add('correct-border')}
+      else if(c.checked&&!ans.includes(v)){lbl.classList.add('wrong-lbl');par.classList.add('wrong-border')}
+    });
+    if(ok){correct++;pts+=10;fb.innerHTML=`<span class="flex items-center gap-1 text-green-600 font-medium"><span class="iconify" data-icon="lucide:check-circle"></span> Correct!</span>`}
+    else{const co=ans.map(i=>q.o[i]).join(', ');fb.innerHTML=`<span class="flex items-center gap-1 text-red-500 font-medium"><span class="iconify" data-icon="lucide:x-circle"></span> Incorrect.</span> <span class="text-gray-400">Answer: ${co}</span>`}
+  });
+
+  if(!alreadySubmitted){score+=pts;submitted[id]=true}
+  document.getElementById('pts').textContent=score+' pts';
+
+  const pct=Math.round(correct/u.qs.length*100);
+  const res=document.getElementById(`res${id}`);res.classList.remove('hidden');
+  res.innerHTML=`
+    <div class="bg-white rounded-2xl border-2 ${pct>=80?'border-green-200':pct>=50?'border-amber-200':'border-red-200'} p-5 text-center">
+      <div class="text-3xl font-bold ${pct>=80?'text-green-600':pct>=50?'text-amber-600':'text-red-600'} mb-1">${pct}%</div>
+      <p class="text-gray-500 text-xs mb-0.5">${correct}/${u.qs.length} correct</p>
+      <p class="text-xs ${pct>=80?'text-green-600':pct>=50?'text-amber-600':'text-red-600'} font-medium">${pct>=80?'🎉 Excellent!':pct>=50?'👍 Good effort — review missed topics':'📚 Keep studying — review the unit above'}</p>
+      ${!alreadySubmitted?`<p class="text-[10px] text-bio-500 mt-2">+${pts} points earned</p>`:'<p class="text-[10px] text-gray-400 mt-2">Already submitted — no new points</p>'}
+    </div>`;
+  toast(pct>=80?'Great job! 🌱':'Keep learning! 💪',`Unit ${u.num}: ${pct}%`);
+  res.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function toast(t,m){
+  const c=document.getElementById('toast-box'),d=document.createElement('div');
+  d.className='toast bg-white rounded-xl shadow-lg border border-bio-200 p-3 max-w-xs';
+  d.innerHTML=`<div class="font-semibold text-bio-800 text-xs">${t}</div><div class="text-[10px] text-gray-400 mt-0.5">${m}</div>`;
+  c.appendChild(d);setTimeout(()=>d.remove(),3200);
+}
+
+// Render cards
+document.getElementById('cards').innerHTML=U.map(u=>`
+  <div class="unit-card bg-white rounded-2xl border border-gray-100 overflow-hidden cursor-pointer group" onclick="openUnit(${u.id})">
+    <div class="relative h-40 overflow-hidden">
+      <img src="${u.img}" alt="${u.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+      <div class="absolute top-3 left-3"><span class="text-[10px] font-bold uppercase tracking-wider text-white/80 bg-black/30 backdrop-blur-sm rounded-full px-2.5 py-0.5">Unit ${u.num}</span></div>
+      <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center"><span class="iconify text-white text-xs" data-icon="${u.icon}"></span></div>
+        <div><h3 class="text-white font-semibold text-sm leading-tight">${u.title}</h3><p class="text-white/60 text-[10px]">${u.sub}</p></div>
+      </div>
+    </div>
+    <div class="p-4">
+      <p class="text-xs text-gray-500 leading-relaxed mb-3 line-clamp-2">${u.obj}</p>
+      <div class="flex flex-wrap gap-1 mb-3">${u.tags.map(t=>`<span class="text-[9px] font-medium px-2 py-0.5 rounded-full bg-bio-50 text-bio-600 border border-bio-100">${t}</span>`).join('')}</div>
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] text-gray-400">${u.qs.length} questions</span>
+        <span class="inline-flex items-center gap-1 text-[10px] font-medium text-bio-600 group-hover:text-bio-700">Study <span class="iconify group-hover:translate-x-1 transition-transform" data-icon="lucide:arrow-right"></span></span>
+      </div>
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>
